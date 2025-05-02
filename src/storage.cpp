@@ -33,3 +33,40 @@ void saveTasks (const std::string &filename, const std::vector <Task> &tasks){ /
     }
     taskFile.close(); // Close the file
 }
+
+// Function to read the first segment of the last line from a file
+int readLastID(const std::string& filename) {
+    std::ifstream file(filename, std::ios::ate); // Open at end
+    if (!file.is_open()) {
+        std::cerr << "Error: Cannot open file." << std::endl;
+        return -1; // Return -1 if the file cannot be opened
+    }
+
+    std::streampos fileSize = file.tellg();
+    if (fileSize == 0) {
+        std::cerr << "Error: File is empty." << std::endl;
+        return -2; // Return -2 if the file is empty
+    }
+
+    std::string line;
+    char ch;
+
+    // Seek backwards to find the beginning of the last line
+    for (std::streamoff i = 1; i <= fileSize; ++i) {
+        file.seekg(-i, std::ios::end);
+        file.get(ch);
+
+        if (ch == '\n' && i != 1) {
+            break;
+        }
+    }
+
+    std::getline(file, line);
+
+    // Extract the first segment (up to the first space)
+    size_t spacePos = line.find(' ');
+    if (spacePos != std::string::npos) {
+        return stoi(line.substr(0, spacePos)); // Convert to integer and return
+    }
+    return -3 ; // Return -3 if no space is found
+}
