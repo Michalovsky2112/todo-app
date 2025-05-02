@@ -1,15 +1,22 @@
 #include <task.hpp>
+#include <storage.hpp>
 
 #include <iostream>
+#include <vector>
 
 
 int main() {
-    Task task1;
+    std::vector <Task> tasks; // Vector to store tasks
+    // Task task1;
     // task1.id = 1;
     // task1.name = "Task 1";
     // task1.dueDate = "2023-10-01";
     // task1.completed = true;
-    task1 = makeTask(1, "Task 1", 2023, 10, 1); // Create a task using the makeTask function
-    printTask(task1);
+    tasks.push_back(makeTask(1, "Task 1", 2023, 10, 1)); // Create a task using the makeTask function
+    saveTasks("tasks.txt", tasks); // Save the task to a file
+    std::vector <Task> loadedTasks = loadTasks("tasks.txt"); // Load tasks from the file
+    for (const auto &task : loadedTasks) { // Iterate through the loaded tasks
+        printTask(task); // Print each task using the printTask function
+    }
     return 0;
 }

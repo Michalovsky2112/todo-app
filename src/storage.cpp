@@ -23,7 +23,7 @@ std::vector <Task> loadTasks(const std::string &filename){ // Load tasks from a 
 
 void saveTasks (const std::string &filename, const std::vector <Task> &tasks){ // Save tasks to a file
 
-    std::ofstream taskFile (filename);
+    std::fstream taskFile (filename, std::ios::app);
     if (!taskFile.is_open()){ // Check if the file is open
         std::cerr << "Error opening file: " << filename << std::endl; // Print error message
         return; // Return if the file cannot be opened
