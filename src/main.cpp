@@ -1,4 +1,4 @@
-#include <task.hpp>
+#include "task.hpp"
 #include "storage.hpp"
 
 #include <iostream>
@@ -12,8 +12,8 @@ int main() {
     // task1.name = "Task 1";
     // task1.dueDate = "2023-10-01";
     // task1.completed = true;
-    tasks.push_back(makeTask(1, "Task 1", 2023, 10, 1)); // Create a task using the makeTask function
-    saveTasks("tasks.txt", tasks); // Save the task to a file
+    //tasks.push_back(makeTask(1, "Task 1", 2023, 10, 1)); // Create a task using the makeTask function
+    //saveTasks("tasks.txt", tasks); // Save the task to a file
     std::vector <Task> loadedTasks = loadTasks("tasks.txt"); // Load tasks from the file
     for (const auto &task : loadedTasks) { // Iterate through the loaded tasks
         printTask(task); // Print each task using the printTask function
