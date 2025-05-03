@@ -1,5 +1,6 @@
 #include "task.hpp"
 #include "storage.hpp"
+#include "utils.hpp"
 
 #include <iostream>
 #include <vector>
@@ -18,5 +19,7 @@ int main() {
     for (const auto &task : loadedTasks) { // Iterate through the loaded tasks
         printTask(task); // Print each task using the printTask function
     }
+    updateLastID("tasks.txt"); // Update the last ID in the file
+    std::cout << "Last ID: " << lastID << std::endl; // Print the last ID
     return 0;
 }

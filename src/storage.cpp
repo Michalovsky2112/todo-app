@@ -6,6 +6,9 @@
 #include "storage.hpp"
 #include "task.hpp"
 
+
+int lastID = 0; 
+
 std::vector <Task> loadTasks(const std::string &filename){ // Load tasks from a file
     std::ifstream taskFile (filename);
     if (!taskFile.is_open()){ // Check if the file is open
