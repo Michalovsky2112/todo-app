@@ -20,6 +20,11 @@ int main() {
         printTask(task); // Print each task using the printTask function
     }
     updateLastID("tasks.txt"); // Update the last ID in the file
-    std::cout << "Last ID: " << lastID << std::endl; // Print the last ID
+    //std::cout << "Last ID: " << lastID << std::endl; // Print the last ID
+    deleteTask("tasks.txt", "Task1");
+    loadTasks("tasks.txt"); // Load tasks from the file
+    for (const auto &task : loadedTasks) { // Iterate through the loaded tasks
+        printTask(task); // Print each task using the printTask function
+    }
     return 0;
 }

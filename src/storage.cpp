@@ -1,11 +1,12 @@
 #include <fstream>
 #include <vector>
 #include <string>
+#include <cstdio>
 #include <iostream>
+#include <sstream>
 
 #include "storage.hpp"
 #include "task.hpp"
-
 
 int lastID = 0; 
 
@@ -73,3 +74,38 @@ int readLastID(const std::string& filename) {
     }
     return -3 ; // Return -3 if no space is found
 }
+
+void deleteTask(const std::string &filename, std::string nameToDelete) { // Delete a task from the file by name
+    std::ifstream inFile(filename);
+    std::ofstream outFile ("temp.txt");
+
+    if (!inFile || !outFile) {
+        std::cerr << "File open error.\n";
+        return;
+    }
+
+    std::string line;
+    bool lineFound = false;
+
+    while (std::getline(inFile, line)) {
+        if (line == nameToDelete) {
+            lineFound = true; // Line found, skipping it
+            continue; // Skip the line you want to delete
+        }
+        outFile << line << std::endl; // Write remaining lines to temp file
+    }
+
+    inFile.close();  // Close the original file
+    outFile.close();   // Close the temporary file
+
+    if (lineFound) {
+        // If the line was found and deleted, replace the original file
+        std::remove(filename.c_str());  // Delete the original file
+        std::rename("temp.txt", filename.c_str()); // Rename temp file to original file name
+        std::cout << "Line deleted successfully!" << std::endl;
+    } else {
+        std::remove("temp.txt"); // Remove temp file if no line was deleted
+        std::cout << "Line not found!" << std::endl;
+    }
+}
+
