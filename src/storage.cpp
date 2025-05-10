@@ -40,7 +40,7 @@ void saveTasks (const std::string &filename, const std::vector <Task> &tasks){ /
 
 // Function to read the first segment of the last line from a file
 int readLastID(const std::string& filename) {
-    std::ifstream file(filename, std::ios::ate); // Open at end
+    std::ifstream file(filename, std::ios::ate); // Open at the end
     if (!file.is_open()) {
         std::cerr << "Error: Cannot open file." << std::endl;
         return -1; // Return -1 if the file cannot be opened
@@ -56,23 +56,31 @@ int readLastID(const std::string& filename) {
     char ch;
 
     // Seek backwards to find the beginning of the last line
+    bool foundNewline = false;
     for (std::streamoff i = 1; i <= fileSize; ++i) {
         file.seekg(-i, std::ios::end);
         file.get(ch);
 
-        if (ch == '\n' && i != 1) {
+        if (ch == '\n' && i != 1) { // Found a newline but not at the end of the file
+            foundNewline = true;
             break;
         }
     }
 
+    // If no newline was found, set to the beginning of the file
+    if (!foundNewline) {
+        file.seekg(0, std::ios::beg);
+    }
+
+    // Read the last line
     std::getline(file, line);
 
     // Extract the first segment (up to the first space)
     size_t spacePos = line.find(' ');
     if (spacePos != std::string::npos) {
-        return stoi(line.substr(0, spacePos)); // Convert to integer and return
+        return std::stoi(line.substr(0, spacePos)); // Convert to integer and return
     }
-    return -3 ; // Return -3 if no space is found
+    return -3; // Return -3 if no space is found
 }
 
 void deleteTask(const std::string &filename, std::string nameToDelete) { // Delete a task from the file by name
