@@ -12,7 +12,7 @@
 
 int lastID = 0;
 
-void printTasks(const std::string &filename, std::string type = "notdone")
+void printTasks(const std::string &filename, std::string type)
 { // Load tasks from a file
     std::ifstream taskFile(filename);
     if (!taskFile.is_open())
@@ -70,7 +70,7 @@ void printTasks(const std::string &filename, std::string type = "notdone")
                 printTask(tempTask);
             }
         }
-        else if (type == "help")        // The help message
+        else if (type == "help") // The help message
         {
             std::cout << "Available list modes:" << "all - lists all tasks,\n"
                       << "due - lists tasks due today,\n"
@@ -98,9 +98,9 @@ void saveTask(const std::string &filename, Task toSave)
         std::cerr << "Error opening file: " << filename << std::endl; // Print error message
         return;                                                       // Return if the file cannot be opened
     }
-                                                                                                        // Iterate through the vector of tasks
+    // Iterate through the vector of tasks
     taskFile << toSave.id << ' ' << toSave.name << ' ' << toSave.dueDate << ' ' << toSave.completed << '\n'; // Write each task to the file
-    taskFile.close(); // Close the file
+    taskFile.close();                                                                                        // Close the file
 }
 
 // Function to read the first segment of the last line from a file
@@ -116,8 +116,8 @@ int readLastID(const std::string &filename)
     std::streampos fileSize = file.tellg();
     if (fileSize == 0)
     {
-        std::cerr << "Error: File is empty." << std::endl;
-        return -2; // Return -2 if the file is empty
+        //std::cerr << "Error: File is empty." << std::endl;
+        return 0; // Return -2 if the file is empty
     }
 
     std::string line;
@@ -155,8 +155,8 @@ int readLastID(const std::string &filename)
     return -3; // Return -3 if no space is found
 }
 
-void deleteTask(const std::string &filename, std::string nameToDelete)
-{ // Delete a task from the file by name
+void deleteTask(const std::string &filename, const std::string &nameToDelete)
+{
     std::ifstream inFile(filename);
     std::ofstream outFile("temp.txt");
 
@@ -171,27 +171,111 @@ void deleteTask(const std::string &filename, std::string nameToDelete)
 
     while (std::getline(inFile, line))
     {
-        if (line == nameToDelete)
-        {
-            lineFound = true; // Line found, skipping it
-            continue;         // Skip the line you want to delete
+        std::istringstream iss(line);
+        int id;
+        std::string name;
+        std::string dueDate;
+        int done;
+
+        if (!(iss >> id >> name >> dueDate >> done)) {
+            // Line format incorrect, write as is
+            outFile << line << '\n';
+            continue;
         }
-        outFile << line << std::endl; // Write remaining lines to temp file
+
+        if (name == nameToDelete)
+        {
+            lineFound = true; // Found the task, skip writing to output (deleting)
+            continue;
+        }
+
+        // Write the line back if not deleting
+        outFile << line << '\n';
     }
 
-    inFile.close();  // Close the original file
-    outFile.close(); // Close the temporary file
+    inFile.close();
+    outFile.close();
 
     if (lineFound)
     {
-        // If the line was found and deleted, replace the original file
-        std::remove(filename.c_str());             // Delete the original file
-        std::rename("temp.txt", filename.c_str()); // Rename temp file to original file name
-        std::cout << "Line deleted successfully!" << std::endl;
+        std::remove(filename.c_str());
+        std::rename("temp.txt", filename.c_str());
+        std::cout << "Task '" << nameToDelete << "' deleted successfully!" << std::endl;
     }
     else
     {
-        std::remove("temp.txt"); // Remove temp file if no line was deleted
-        std::cout << "Line not found!" << std::endl;
+        std::remove("temp.txt");
+        std::cout << "Task '" << nameToDelete << "' not found!" << std::endl;
     }
+}
+
+
+void markTaskDone(const std::string &filename, const std::string &taskName)
+{
+    std::ifstream inFile(filename);
+    if (!inFile.is_open())
+    {
+        std::cerr << "Error opening file for reading.\n";
+        return;
+    }
+    std::ofstream outFile("temp.txt");
+    if (!outFile.is_open())
+    {
+        std::cerr << "Error opening temp file for writing.\n";
+        return;
+    }
+
+    std::string line;
+    bool found = false;
+
+    while (std::getline(inFile, line))
+    {
+        std::istringstream iss(line);
+        int id;
+        std::string name, dueDate;
+        int done;
+
+        iss >> id;
+        iss >> name; // Read first word of task name
+
+        // If taskName can have spaces, read until dueDate detected (assuming dueDate format YYYY-MM-DD)
+        // So read words until next token matches date format
+        std::string word;
+        while (iss >> word)
+        {
+            if (word.size() == 10 && word[4] == '-' && word[7] == '-')
+            {
+                dueDate = word;
+                break;
+            }
+            name += " " + word;
+        }
+
+        iss >> done;
+
+        // Now compare names exactly
+        if (name == taskName)
+        {
+            done = 1; // Mark as done
+            found = true;
+        }
+
+        outFile << id << ' ' << name << ' ' << dueDate << ' ' << done << '\n';
+    }
+
+    inFile.close();
+    outFile.close();
+
+    if (!found)
+    {
+        std::cout << "Task '" << taskName << "' not found.\n";
+        std::remove("temp.txt"); // clean up temp file
+        return;
+    }
+
+    // Replace original file with the updated temp file
+    std::remove(filename.c_str());
+    std::rename("temp.txt", filename.c_str());
+
+    std::cout << "Task '" << taskName << "' marked as done.\n";
 }

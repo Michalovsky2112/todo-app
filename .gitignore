@@ -17,3 +17,7 @@ Thumbs.db
 
 # VSCode settings
 .vscode/
+
+# Tasklist and temporary Tasklist
+temp.txt
+tasks.txt
