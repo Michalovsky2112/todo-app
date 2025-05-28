@@ -24,6 +24,7 @@ void printTasks(const std::string &filename, std::string type)
 
     std::chrono::system_clock::time_point now = std::chrono::system_clock::now();
     std::chrono::sys_days today_days = std::chrono::floor<std::chrono::days>(now);
+    // Extracts the current date in YYYY-MM-DD format
     std::chrono::year_month_day ymd{today_days};
 
     // Format to YYYY-MM-DD string
@@ -33,15 +34,18 @@ void printTasks(const std::string &filename, std::string type)
     {
         if (type == "all")
         {
+            // Prints all tasks
             printTask(tempTask);
         }
         else if (type == "due")
         {
+            // Prints tasks due today
             if (tempTask.dueDate == today_str)
                 printTask(tempTask);
         }
         else if (type == "notdone")
         {
+            // Prints tasks that are not completed
             if (!tempTask.completed)
             {
                 printTask(tempTask);
@@ -49,6 +53,7 @@ void printTasks(const std::string &filename, std::string type)
         }
         else if (type == "done")
         {
+            // Prints tasks that are completed
             if (tempTask.completed)
             {
                 printTask(tempTask);
@@ -56,6 +61,7 @@ void printTasks(const std::string &filename, std::string type)
         }
         else if (type == "due-tom")
         {
+            // Prints tasks due tomorrow
             std::chrono::year_month_day tomorrow = std::chrono::year_month_day{today_days + std::chrono::days{1}};
             std::string tomorrow_str = std::format("{:%F}", tomorrow);
             if (tempTask.dueDate == tomorrow_str)
@@ -65,6 +71,7 @@ void printTasks(const std::string &filename, std::string type)
         }
         else if (type == "past-due")
         {
+            // Prints tasks that are past their due date
             if (tempTask.dueDate > today_str)
             {
                 printTask(tempTask);
@@ -72,6 +79,7 @@ void printTasks(const std::string &filename, std::string type)
         }
         else if (type == "help") // The help message
         {
+            // Prints available list modes
             std::cout << "Available list modes:" << "all - lists all tasks,\n"
                       << "due - lists tasks due today,\n"
                       << "due-tom - lists tasks due tomorrow,\n"
@@ -83,6 +91,7 @@ void printTasks(const std::string &filename, std::string type)
 
         else
         {
+            // Handles unknown list modes
             std::cerr << "Specified type not known. Try \"list help\" for all availble modes.\n";
         }
     }
@@ -116,7 +125,7 @@ int readLastID(const std::string &filename)
     std::streampos fileSize = file.tellg();
     if (fileSize == 0)
     {
-        //std::cerr << "Error: File is empty." << std::endl;
+        // std::cerr << "Error: File is empty." << std::endl;
         return 0; // Return -2 if the file is empty
     }
 
@@ -177,7 +186,8 @@ void deleteTask(const std::string &filename, const std::string &nameToDelete)
         std::string dueDate;
         int done;
 
-        if (!(iss >> id >> name >> dueDate >> done)) {
+        if (!(iss >> id >> name >> dueDate >> done))
+        {
             // Line format incorrect, write as is
             outFile << line << '\n';
             continue;
@@ -208,7 +218,6 @@ void deleteTask(const std::string &filename, const std::string &nameToDelete)
         std::cout << "Task '" << nameToDelete << "' not found!" << std::endl;
     }
 }
-
 
 void markTaskDone(const std::string &filename, const std::string &taskName)
 {
